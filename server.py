@@ -36,8 +36,9 @@ KEY = DATA / "key.pem"
 CONFIG = DATA / "config.json"
 STATISTIK = DATA / "statistik.json"
 
-VERSI = "1.0.1"
+VERSI = "1.0.2"
 ALAMAT_STATISTIK = "https://api.kodokapp.com/api/events"
+ALAMAT_VERSI = "https://kodokapp.com/downloads/versi.json"
 
 CLIENT_NAME = "Remote PC"
 DEFAULT_PORT = 8765
@@ -153,6 +154,8 @@ class TV:
             "on": None,
             "app": None,
             "volume": None,
+            "versi": VERSI,
+            "baru": None,  # versi lebih baru yang tersedia, diisi cek_versi
         }
         self._lock = asyncio.Lock()
         self._since = time.monotonic()
@@ -460,6 +463,41 @@ def catat_di_latar() -> None:
         _tugas_statistik = asyncio.create_task(catat_pakai())
 
 
+# ---------- kabar versi baru ----------
+
+def versi_baru(isi) -> str | None:
+    """Versi Remote TV di versi.json bila lebih tinggi dari yang terpasang."""
+    v = isi.get("remote_tv") if isinstance(isi, dict) else None
+    if not isinstance(v, str) or not re.fullmatch(r"[0-9]{1,6}(\.[0-9]{1,6}){0,3}", v):
+        return None
+    angka = lambda s: [int(x) for x in s.split(".")]
+    return v if angka(v) > angka(VERSI) else None
+
+
+async def cek_versi(tv: TV) -> None:
+    try:
+        async with ClientSession(timeout=ClientTimeout(total=8)) as sesi:
+            async with sesi.get(ALAMAT_VERSI) as jawab:
+                if jawab.status != 200:
+                    return
+                isi = await jawab.json(content_type=None)
+        tv.update(baru=versi_baru(isi))
+    except Exception as exc:  # tanpa internet atau isi rusak: diam
+        log.debug("versi belum bisa dicek: %s", exc)
+
+
+_tgl_cek_versi: date | None = None
+_tugas_versi: asyncio.Task | None = None
+
+
+def cek_versi_di_latar(tv: TV) -> None:
+    """Paling banyak sekali per hari; hasilnya disimpan di memori."""
+    global _tgl_cek_versi, _tugas_versi
+    if _tgl_cek_versi != date.today():
+        _tgl_cek_versi = date.today()
+        _tugas_versi = asyncio.create_task(cek_versi(tv))
+
+
 # ---------- web ----------
 
 TV_KEY = web.AppKey("tv", TV)
@@ -500,6 +538,7 @@ async def ws_handler(request: web.Request) -> web.StreamResponse:
     await ws.prepare(request)
     tv.clients.add(ws)
     catat_di_latar()
+    cek_versi_di_latar(tv)
     await ws.send_json(tv.snapshot())
     try:
         async for msg in ws:

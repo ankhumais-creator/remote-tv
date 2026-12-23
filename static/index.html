@@ -24,7 +24,7 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer;margin:0}
 input{-webkit-user-select:text;user-select:text}
 .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;pointer-events:none}
-button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 .wrap{max-width:420px;margin:0 auto;display:grid;gap:14px}
 .col{display:grid;gap:14px;align-content:start;min-width:0}
 .ctl{transition:opacity .2s}
@@ -107,6 +107,17 @@ details[open] summary::after{transform:rotate(180deg)}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,10px);max-width:min(92vw,380px);padding:12px 18px;border-radius:14px;background:#262c3a;border:1px solid var(--ac);color:var(--tx);font-size:15px;text-align:center;opacity:0;transition:opacity .2s,transform .2s;z-index:60;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #toast.err{background:#6b1d22;border-color:#c0444b}
+a.go,a.sb{display:flex;align-items:center;justify-content:center;text-decoration:none}
+a.go{color:#06121f}
+.dn{width:calc(100% - 32px);max-width:380px;padding:0;border:0;background:transparent;color:var(--tx)}
+.dn::backdrop{background:rgba(6,8,12,.84)}
+.upd{display:flex;align-items:center;gap:4px;padding:0 4px 0 14px;border-radius:14px;border:1px solid var(--ac);background:var(--p1);font-size:14px}
+.upd span{flex:1;min-width:0}
+.upd a,.upd button{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:10px;padding:0 8px}
+.upd a{color:var(--ac);font-weight:700;text-decoration:none}
+.upd button{color:var(--mu);font-size:20px}
+.ft{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;column-gap:20px;font-size:13px}
+.ft a{display:inline-flex;align-items:center;min-height:44px;color:var(--mu)}
 @media (min-width:900px){
 .wrap{max-width:900px;grid-template-columns:1fr 1fr;gap:32px;align-items:start;padding-top:12px}
 :root{--dp:320px}
@@ -138,6 +149,11 @@ details[open] summary::after{transform:rotate(180deg)}
 
 <main class="wrap" id="main">
 <div class="col">
+<div class="upd" id="upd" hidden>
+<span id="updt" role="status"></span>
+<a href="https://kodokapp.com/remote-tv" target="_blank" rel="noopener noreferrer">Unduh</a>
+<button id="updx" type="button" aria-label="Tutup">&times;</button>
+</div>
 <header class="hd">
 <div class="hl">
 <h1 id="nm">TV</h1>
@@ -220,6 +236,10 @@ details[open] summary::after{transform:rotate(180deg)}
 </div>
 </details>
 </div>
+<footer class="ft">
+<a id="saran" href="https://kodokapp.com/saran?app=remote_tv" target="_blank" rel="noopener noreferrer">Kirim saran</a>
+<a href="https://kodokapp.com/dukung" target="_blank" rel="noopener noreferrer">Dukung dengan donasi</a>
+</footer>
 </main>
 
 <div class="sheet" id="sh" hidden role="dialog" aria-modal="true" aria-labelledby="sht">
@@ -239,6 +259,16 @@ details[open] summary::after{transform:rotate(180deg)}
 </div>
 </div>
 
+<dialog class="dn" id="dn" aria-labelledby="dnt" aria-describedby="dni">
+<div class="sp">
+<h2 id="dnt">Aplikasi ini gratis</h2>
+<p id="dni">Kalau berguna, kamu bisa mendukungnya dengan donasi. Jumlahnya bebas.</p>
+<a class="go" id="dnq" href="https://kodokapp.com/dukung" target="_blank" rel="noopener noreferrer">Donasi lewat QRIS</a>
+<button class="sb" id="dnn" type="button">Nanti saja</button>
+<button class="sb g" id="dns" type="button">Saya sudah berdonasi</button>
+</div>
+</dialog>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -253,6 +283,10 @@ const pr=new Map();
 const els=document.querySelectorAll('.ctl');
 const nm=$('#nm'),pill=$('#pill'),pt=$('#pt'),sub=$('#sub'),pw=$('#pw'),vol=$('#vol'),vf=$('#vf'),vn=$('#vn'),mute=$('#mute'),ag=$('#ag'),apps=$('#apps'),sh=$('#sh'),main=$('#main'),pin=$('#pin'),fin=$('#fin'),txt=$('#txt');
 const vib=()=>{try{navigator.vibrate?.(8)}catch{}};
+const simpan=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const baca=k=>{try{return localStorage.getItem(k)}catch{return null}};
+const dn=$('#dn'),upd=$('#upd'),updt=$('#updt'),saran=$('#saran');
+let tunda=baca('sudah_donasi')!=='1'&&typeof dn.showModal==='function',tutupVersi=baca('versi_ditutup');
 
 let tt;
 function toast(m,err){const t=$('#toast');t.textContent=String(m||'');t.className='show'+(err?' err':'');clearTimeout(tt);tt=setTimeout(()=>{t.className=''},3000)}
@@ -327,8 +361,25 @@ function render(){
     ag.replaceChildren(...list.map(a=>{const b=document.createElement('button');b.type='button';b.className='btn tile';b.dataset.a=a.id;b.textContent=a.name||a.id;return b}));
     apps.hidden=!list.length;
   }
+  upd.hidden=!st.baru||st.baru===tutupVersi;
+  if(!upd.hidden){const u='Versi '+st.baru+' tersedia';if(updt.textContent!==u)updt.textContent=u}
+  if(st.versi)saran.href='https://kodokapp.com/saran?app=remote_tv&v='+encodeURIComponent(st.versi);
+  donasi();
   sheet();
 }
+
+// Popup donasi: sekali per halaman dibuka, menunggu selama pairing.
+function donasi(){
+  if(dn.open){
+    if(open&&(st.status==='unpaired'||st.status==='pairing')){tunda=true;dn.close()}
+  }else if(tunda&&open&&['connected','offline','reconnecting'].includes(st.status)){
+    tunda=false;relAll();dn.showModal();
+  }
+}
+['#dnq','#dnn'].forEach(s=>$(s).addEventListener('click',()=>dn.close()));
+$('#dns').onclick=()=>{simpan('sudah_donasi','1');dn.close()};
+dn.addEventListener('click',e=>{if(e.target===dn)dn.close()});
+$('#updx').onclick=()=>{tutupVersi=st.baru;simpan('versi_ditutup',st.baru);upd.hidden=true};
 
 function sheet(){
   const m=open&&(st.status==='unpaired'||st.status==='pairing')?st.status:'';
@@ -397,10 +448,10 @@ $('#tf').addEventListener('submit',e=>{
 });
 
 document.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.metaKey||e.altKey||!sh.hidden)return;
+  if(e.ctrlKey||e.metaKey||e.altKey||!sh.hidden||dn.open)return;
   const t=e.target;
   if(t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;
-  if((e.key==='Enter'||e.key===' ')&&t.closest&&t.closest('button,summary'))return;
+  if((e.key==='Enter'||e.key===' ')&&t.closest&&t.closest('button,summary,a'))return;
   const k=KM[e.key]||KM[(e.key||'').toLowerCase()];
   if(!k)return;
   e.preventDefault();
