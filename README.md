@@ -55,6 +55,10 @@ Semua pengaturan ada di `data/config.json`, yang dibuat sendiri setelah TV ditem
 - Siapa pun di jaringan yang sama bisa membuka halaman ini dan menekan tombol TV. Tidak ada kata sandi, jadi jangan dipakai di WiFi umum.
 - Kunci pairing tersimpan di `data/cert.pem` dan `data/key.pem`. Jangan membagikan folder `data`.
 
+## Statistik
+
+Saat halaman remote dibuka, server mengirim hitungan tanpa identitas ke api.kodokapp.com: pertama kali dipakai, dipakai pada hari itu dan bulan itu, dan masih dipakai setelah 7 hari, beserta jenis komputer (misalnya windows) dan versi Remote TV. Tidak ada nama, alamat IP, atau data TV yang dikirim. Penandanya disimpan di `data/statistik.json`.
+
 ## Lisensi
 
 GPL-3.0, lihat [LICENSE](LICENSE). Memakai [androidtvremote2](https://github.com/tronikos/androidtvremote2) dan [aiohttp](https://github.com/aio-libs/aiohttp), keduanya Apache-2.0.

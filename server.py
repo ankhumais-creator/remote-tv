@@ -13,16 +13,18 @@ import ipaddress
 import json
 import logging
 import math
+import platform
 import re
 import socket
 import struct
 import sys
 import time
 import zlib
+from datetime import date
 from pathlib import Path
 from urllib.parse import urlparse
 
-from aiohttp import WSMsgType, web
+from aiohttp import ClientSession, ClientTimeout, WSMsgType, web
 from androidtvremote2 import AndroidTVRemote, CannotConnect, ConnectionClosed, InvalidAuth
 from androidtvremote2.remotemessage_pb2 import RemoteKeyCode
 
@@ -32,6 +34,10 @@ STATIC = HERE / "static"
 CERT = DATA / "cert.pem"
 KEY = DATA / "key.pem"
 CONFIG = DATA / "config.json"
+STATISTIK = DATA / "statistik.json"
+
+VERSI = "1.0.1"
+ALAMAT_STATISTIK = "https://api.kodokapp.com/api/events"
 
 CLIENT_NAME = "Remote PC"
 DEFAULT_PORT = 8765
@@ -396,6 +402,64 @@ def icon_png(size: int) -> bytes:
     )
 
 
+# ---------- hitungan pemakaian ----------
+# Tanpa identitas: pasang dan tetap sekali seumur pemasangan, aktif per hari, bulan per bulan.
+# Penandanya hanya disimpan di data/statistik.json.
+
+def perlu_dikirim(tanda: dict, hari_ini: date) -> list[str]:
+    hasil = []
+    if not tanda.get("mulai"):
+        hasil.append("pasang")
+    if tanda.get("aktif") != hari_ini.isoformat():
+        hasil.append("aktif")
+    if tanda.get("bulan") != hari_ini.isoformat()[:7]:
+        hasil.append("bulan")
+    if tanda.get("mulai") and not tanda.get("tetap") and (hari_ini - date.fromisoformat(tanda["mulai"])).days >= 7:
+        hasil.append("tetap")
+    return hasil
+
+
+async def catat_pakai() -> None:
+    try:
+        try:
+            tanda = json.loads(STATISTIK.read_text(encoding="utf-8"))
+        except (FileNotFoundError, ValueError):
+            tanda = {}
+        hari_ini = date.today()
+        jenis_perlu = perlu_dikirim(tanda, hari_ini)
+        if not jenis_perlu:
+            return
+        baru = {
+            "pasang": ("mulai", hari_ini.isoformat()),
+            "aktif": ("aktif", hari_ini.isoformat()),
+            "bulan": ("bulan", hari_ini.isoformat()[:7]),
+            "tetap": ("tetap", True),
+        }
+        async with ClientSession(timeout=ClientTimeout(total=10)) as sesi:
+            for jenis in jenis_perlu:
+                isi = {"event": f"{jenis}_remote_tv", "brand": platform.system().lower(),
+                       "android": "", "appVersion": VERSI}
+                async with sesi.post(ALAMAT_STATISTIK, data=json.dumps(isi),
+                                     headers={"Content-Type": "text/plain"}) as jawab:
+                    if 200 <= jawab.status < 300:
+                        kunci, nilai = baru[jenis]
+                        tanda[kunci] = nilai
+                        DATA.mkdir(exist_ok=True)
+                        STATISTIK.write_text(json.dumps(tanda), encoding="utf-8")
+    except Exception as exc:  # gagal mengirim tidak boleh mengganggu remote
+        log.debug("statistik belum terkirim: %s", exc)
+
+
+_tugas_statistik: asyncio.Task | None = None
+
+
+def catat_di_latar() -> None:
+    """Satu pengiriman pada satu waktu, supaya dua HP yang tersambung bersamaan tidak mengirim dobel."""
+    global _tugas_statistik
+    if _tugas_statistik is None or _tugas_statistik.done():
+        _tugas_statistik = asyncio.create_task(catat_pakai())
+
+
 # ---------- web ----------
 
 TV_KEY = web.AppKey("tv", TV)
@@ -435,6 +499,7 @@ async def ws_handler(request: web.Request) -> web.StreamResponse:
     ws = web.WebSocketResponse(heartbeat=25)
     await ws.prepare(request)
     tv.clients.add(ws)
+    catat_di_latar()
     await ws.send_json(tv.snapshot())
     try:
         async for msg in ws:
