@@ -2,7 +2,7 @@
 title Remote TV
 cd /d "%~dp0"
 if not exist ".venv\Scripts\python.exe" (
-  echo Menyiapkan Python untuk pertama kali...
+  echo Nyiapin Python dulu, sekali ini aja...
   python -m venv .venv || goto gagal
   ".venv\Scripts\python.exe" -m pip install --disable-pip-version-check -r requirements.txt || goto gagal
 )
@@ -12,6 +12,6 @@ exit /b
 
 :gagal
 echo.
-echo Gagal menyiapkan. Pasang Python 3.10 atau lebih baru dari python.org,
+echo Gagal nyiapin. Pasang Python 3.10 atau lebih baru dari python.org,
 echo centang "Add python.exe to PATH", lalu jalankan file ini lagi.
 pause

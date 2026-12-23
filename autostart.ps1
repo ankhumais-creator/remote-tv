@@ -15,7 +15,7 @@ if ($Hapus) {
 }
 
 $pyw = Join-Path $dir '.venv\Scripts\pythonw.exe'
-if (-not (Test-Path $pyw)) { throw "Belum ada $pyw. Jalankan jalankan.bat sekali dulu." }
+if (-not (Test-Path $pyw)) { throw "Belum ada $pyw. Buka jalankan.bat sekali dulu." }
 
 $user = [Security.Principal.WindowsIdentity]::GetCurrent().Name
 $action = New-ScheduledTaskAction -Execute $pyw -Argument "`"$(Join-Path $dir 'server.py')`"" -WorkingDirectory $dir
@@ -29,4 +29,4 @@ $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -Ru
 
 Register-ScheduledTask -TaskName $name -Description "Server web Remote TV ($dir)" `
     -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force | Out-Null
-Write-Output "Autostart '$name' terpasang untuk $user."
+Write-Output "Beres. '$name' bakal nyala sendiri buat $user."

@@ -217,7 +217,7 @@ a.go{color:#06121f}
 <h2>Ketik ke TV</h2>
 <p class="hint">Pilih kolom pencarian di TV dulu, lalu ketik di sini.</p>
 <form class="tf" id="tf" autocomplete="off">
-<input class="in" id="txt" type="text" enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Ketik di sini" aria-label="Teks untuk dikirim ke TV">
+<input class="in" id="txt" type="text" enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Ketik di sini" aria-label="Teks buat dikirim ke TV">
 <button class="go" type="submit">Kirim</button>
 </form>
 <div class="r2">
@@ -238,7 +238,7 @@ a.go{color:#06121f}
 </div>
 <footer class="ft">
 <a id="saran" href="https://kodokapp.com/saran?app=remote_tv" target="_blank" rel="noopener noreferrer">Kirim saran</a>
-<a href="https://kodokapp.com/dukung" target="_blank" rel="noopener noreferrer">Dukung dengan donasi</a>
+<a href="https://kodokapp.com/dukung" target="_blank" rel="noopener noreferrer">Dukung pakai donasi</a>
 </footer>
 </main>
 
@@ -246,11 +246,11 @@ a.go{color:#06121f}
 <div class="sp">
 <h2 id="sht">Hubungkan ke TV</h2>
 <div id="p-un" hidden style="display:grid;gap:12px">
-<p>Remote ini belum terhubung dengan TV.</p>
+<p>Remote ini belum nyambung ke TV.</p>
 <button class="go" id="ask" type="button">Minta PIN di TV</button>
 </div>
 <form id="p-pin" hidden style="display:grid;gap:12px" autocomplete="off">
-<p>Masukkan 6 karakter yang tampil di layar TV.</p>
+<p>Isi 6 karakter yang muncul di layar TV.</p>
 <input class="in pin" id="pin" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="PIN dari layar TV">
 <button class="go" id="fin" type="submit" disabled>Sambungkan</button>
 <button class="sb" id="again" type="button">Minta PIN baru</button>
@@ -262,10 +262,10 @@ a.go{color:#06121f}
 <dialog class="dn" id="dn" aria-labelledby="dnt" aria-describedby="dni">
 <div class="sp">
 <h2 id="dnt">Aplikasi ini gratis</h2>
-<p id="dni">Kalau berguna, kamu bisa mendukungnya dengan donasi. Jumlahnya bebas.</p>
+<p id="dni">Kalau kepake, boleh dukung pakai donasi. Jumlahnya bebas.</p>
 <a class="go" id="dnq" href="https://kodokapp.com/dukung" target="_blank" rel="noopener noreferrer">Donasi lewat QRIS</a>
-<button class="sb" id="dnn" type="button">Nanti saja</button>
-<button class="sb g" id="dns" type="button">Saya sudah berdonasi</button>
+<button class="sb" id="dnn" type="button">Nanti aja</button>
+<button class="sb g" id="dns" type="button">Aku sudah donasi</button>
 </div>
 </dialog>
 
@@ -275,7 +275,7 @@ a.go{color:#06121f}
 (()=>{
 const $=s=>document.querySelector(s);
 const AN={'com.tcl.tv':'Siaran TV','com.google.android.youtube.tv':'YouTube','com.netflix.ninja':'Netflix','com.amazon.amazonvideo.livingroom':'Prime Video','com.spotify.tv.android':'Spotify','com.google.android.apps.tv.launcherx':'Beranda','com.google.android.tvlauncher':'Beranda','com.android.tv.settings':'Setelan'};
-const SL={connected:['ok','Tersambung'],starting:['warn','Menghubungkan…'],connecting:['warn','Menghubungkan…'],reconnecting:['warn','Menyambung ulang…'],offline:['bad','TV tidak terjangkau'],unpaired:['info','Perlu pairing'],pairing:['info','Masukkan PIN']};
+const SL={connected:['ok','Tersambung'],starting:['warn','Menghubungkan…'],connecting:['warn','Menghubungkan…'],reconnecting:['warn','Nyambung ulang…'],offline:['bad','TV nggak kejangkau'],unpaired:['info','Perlu pairing'],pairing:['info','Masukkan PIN']};
 const KM={ArrowUp:'DPAD_UP',ArrowDown:'DPAD_DOWN',ArrowLeft:'DPAD_LEFT',ArrowRight:'DPAD_RIGHT',Enter:'DPAD_CENTER',Backspace:'BACK',Escape:'BACK',h:'HOME','+':'VOLUME_UP','=':'VOLUME_UP','-':'VOLUME_DOWN',m:'VOLUME_MUTE',' ':'MEDIA_PLAY_PAUSE'};
 const REP=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','+','=','-']);
 let ws=null,open=false,fail=false,st={},delay=1000,rt=null,hid=0,akey='',mode='';
@@ -294,7 +294,7 @@ function toast(m,err){const t=$('#toast');t.textContent=String(m||'');t.classNam
 function appName(p){if(!p)return '';const n=AN[p]||p.split('.').pop()||p;return AN[p]?n:n.charAt(0).toUpperCase()+n.slice(1)}
 const ready=()=>open&&st.status==='connected';
 
-function tx(o){if(ws&&ws.readyState===1){ws.send(JSON.stringify(o));return true}toast('PC tidak terjangkau',1);return false}
+function tx(o){if(ws&&ws.readyState===1){ws.send(JSON.stringify(o));return true}toast('PC nggak kejangkau',1);return false}
 function key(k){if(open&&st.status!=='connected')return false;return tx({key:k})}
 
 function connect(){
@@ -329,11 +329,11 @@ window.addEventListener('blur',relAll);
 function render(){
   const s=st.status,ok=ready();
   let c,t,sb='';
-  if(!open){c=fail?'bad':'warn';t=fail?'PC tidak terjangkau':'Menghubungkan…';if(fail)sb='Pastikan komputer pengendali menyala.'}
+  if(!open){c=fail?'bad':'warn';t=fail?'PC nggak kejangkau':'Menghubungkan…';if(fail)sb='Pastikan komputernya nyala.'}
   else{
     [c,t]=SL[s]||['warn','Menghubungkan…'];
     if(ok)sb=st.on===false?'Layar mati':appName(st.app);
-    else if(s==='offline')sb='Pastikan TV menyala dan terhubung ke Wi-Fi.';
+    else if(s==='offline')sb='Pastikan TV nyala dan nyambung ke Wi-Fi.';
   }
   nm.textContent=st.name||'TV';
   pill.dataset.c=c;pt.textContent=t;sub.textContent=sb;

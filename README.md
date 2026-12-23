@@ -1,47 +1,47 @@
 # Remote TV
 
-Remote untuk Android TV dan Google TV yang dibuka lewat browser HP, tablet, atau iPad.
-PC Windows menjalankan server kecil, HP membuka halamannya, lalu PC meneruskan tombol ke TV
-lewat protokol remote resmi Android TV. Di TV tidak perlu memasang apa pun.
+Remote buat Android TV dan Google TV, dibuka lewat browser HP, tablet, atau iPad.
+PC Windows jadi perantaranya: HP buka halamannya, PC nerusin tombolnya ke TV
+lewat protokol remote resmi Android TV. Di TV nggak perlu pasang apa-apa.
 
-Baru dites di satu TV: TCL dengan Android TV. TV Android merek lain seharusnya bisa, tapi belum dicoba.
+Baru dites di satu TV: TCL dengan Android TV. Merek lain harusnya bisa, tapi belum dicoba.
 
 ## Yang dibutuhkan
 
-- PC Windows dengan [Python 3.10 atau lebih baru](https://www.python.org/downloads/). Saat memasang, centang **Add python.exe to PATH**.
-- PC, TV, dan HP tersambung ke WiFi atau router yang sama.
+- PC Windows dengan [Python 3.10 atau lebih baru](https://www.python.org/downloads/). Waktu masang, centang **Add python.exe to PATH**.
+- PC, TV, dan HP nyambung ke Wi-Fi atau router yang sama.
 
 ## Cara pakai
 
-1. Klik dua kali `jalankan.bat`. Pertama kali akan mengunduh pustaka yang dibutuhkan, jadi perlu internet.
-2. Jendelanya menampilkan alamat, misalnya `http://192.168.1.10:8765`. Buka alamat itu di browser HP.
-3. Pertama kali, tekan **Minta PIN di TV**, lalu ketik 6 karakter yang muncul di layar TV.
-4. Supaya terasa seperti aplikasi, tambahkan halamannya ke layar utama HP.
+1. Klik dua kali `jalankan.bat`. Pertama kali butuh internet buat unduh pustakanya.
+2. Nanti muncul alamat, misalnya `http://192.168.1.10:8765`. Buka alamat itu di browser HP.
+3. Pertama kali, pencet **Minta PIN di TV**, lalu ketik 6 karakter yang muncul di layar TV.
+4. Biar serasa aplikasi, tambahkan halamannya ke layar utama HP.
 
-Jendela `jalankan.bat` harus tetap terbuka selama remote dipakai.
+Selama remote dipakai, jendela `jalankan.bat` jangan ditutup.
 
-### Menyala sendiri saat PC masuk
+### Biar nyala sendiri waktu PC masuk
 
-Setelah `jalankan.bat` pernah dijalankan sekali, buka PowerShell di folder ini:
+Buka `jalankan.bat` sekali dulu, lalu buka PowerShell di folder ini:
 
 - Pasang: `powershell -ExecutionPolicy Bypass -File autostart.ps1`
 - Hapus: `powershell -ExecutionPolicy Bypass -File autostart.ps1 -Hapus`
 
-Jangan menjalankan `jalankan.bat` saat ini aktif, karena keduanya memakai port yang sama.
+Kalau ini aktif, `jalankan.bat` nggak usah dibuka lagi. Port-nya sama, jadi bentrok.
 
-### HP tidak bisa membuka halamannya
+### HP nggak bisa buka halamannya
 
-Biasanya karena Windows Firewall. Saat pertama dijalankan Windows menampilkan kotak izin untuk
-`python.exe`: pilih **Izinkan**. Untuk jaringan rumah, ubah juga profil jaringan ke **Pribadi (Private)** di
+Biasanya gara-gara Windows Firewall. Pertama kali jalan, Windows nanya izin buat
+`python.exe`: pilih **Izinkan**. Di jaringan rumah, ubah juga profil jaringan ke **Pribadi (Private)** di
 Pengaturan, Jaringan & internet.
 
 ## Pengaturan
 
-Semua pengaturan ada di `data/config.json`, yang dibuat sendiri setelah TV ditemukan.
+Semuanya ada di `data/config.json`, dibuat sendiri begitu TV ketemu.
 
-- `host`, `mac`, `name`: diisi otomatis. Kalau alamat IP TV berubah, server mencarinya lagi lewat MAC.
+- `host`, `mac`, `name`: keisi otomatis. Kalau alamat IP TV berubah, server nyari lagi lewat MAC.
 - `port`: port halaman web, bawaannya 8765.
-- `apps`: tombol aplikasi. `link` berisi alamat web atau nama paket Android:
+- `apps`: tombol aplikasi. `link` isinya alamat web atau nama paket Android:
 
 ```json
 "apps": [
@@ -52,17 +52,17 @@ Semua pengaturan ada di `data/config.json`, yang dibuat sendiri setelah TV ditem
 
 ## Keamanan
 
-- Siapa pun di jaringan yang sama bisa membuka halaman ini dan menekan tombol TV. Tidak ada kata sandi, jadi jangan dipakai di WiFi umum.
-- Kunci pairing tersimpan di `data/cert.pem` dan `data/key.pem`. Jangan membagikan folder `data`.
+- Siapa aja di jaringan yang sama bisa buka halamannya dan pencet tombol TV. Nggak pakai kata sandi, jadi jangan dipakai di Wi-Fi umum.
+- Kunci pairing ada di `data/cert.pem` dan `data/key.pem`. Folder `data` jangan dibagikan.
 
 ## Statistik
 
-Saat halaman remote dibuka, server mengirim hitungan tanpa identitas ke api.kodokapp.com: pertama kali dipakai, dipakai pada hari itu dan bulan itu, dan masih dipakai setelah 7 hari, beserta jenis komputer (misalnya windows) dan versi Remote TV. Tidak ada nama, alamat IP, atau data TV yang dikirim. Penandanya disimpan di `data/statistik.json`.
+Waktu halaman remote dibuka, server mengirim hitungan tanpa identitas ke api.kodokapp.com: pertama kali dipakai, dipakai hari itu dan bulan itu, dan masih dipakai setelah 7 hari. Ikut juga jenis komputer (misalnya windows) dan versi Remote TV. Nama, alamat IP, dan data TV nggak ikut dikirim. Penandanya disimpan di `data/statistik.json`.
 
-Sekali sehari server juga membaca `https://kodokapp.com/downloads/versi.json` untuk memberi tahu kalau ada versi baru.
+Sekali sehari server juga baca `https://kodokapp.com/downloads/versi.json`, buat ngasih tahu kalau ada versi baru.
 
 ## Lisensi
 
-GPL-3.0, lihat [LICENSE](LICENSE). Memakai [androidtvremote2](https://github.com/tronikos/androidtvremote2) dan [aiohttp](https://github.com/aio-libs/aiohttp), keduanya Apache-2.0.
+GPL-3.0, lihat [LICENSE](LICENSE). Pakai [androidtvremote2](https://github.com/tronikos/androidtvremote2) dan [aiohttp](https://github.com/aio-libs/aiohttp), dua-duanya Apache-2.0.
 
-Unduhan dan proyek lain: https://kodokapp.com. Pertanyaan: support@kodokapp.com
+Unduhan dan proyek lain ada di https://kodokapp.com. Mau nanya? Email aja support@kodokapp.com

@@ -293,7 +293,7 @@ class TV:
         if "key" in data:
             key = str(data["key"]).upper().removeprefix("KEYCODE_")
             if key not in KEYS:
-                return "Tombol tidak dikenal."
+                return "Tombolnya nggak dikenal."
             direction = data.get("dir", "SHORT")
             if direction not in ("SHORT", "START_LONG", "END_LONG"):
                 direction = "SHORT"
@@ -301,7 +301,7 @@ class TV:
         if "app" in data:
             app = next((a for a in self.apps if a["id"] == data["app"]), None)
             if not app:
-                return "Aplikasi tidak dikenal."
+                return "Aplikasinya nggak dikenal."
             return self._do(lambda r: r.send_launch_app_command(app["link"]))
         if "text" in data:
             text = str(data["text"])[:300]
@@ -316,45 +316,45 @@ class TV:
                 self.remote.disconnect()
                 self.update(status="starting")
             return None
-        return "Perintah tidak dikenal."
+        return "Perintahnya nggak dikenal."
 
     def _do(self, fn) -> str | None:
         if self.state["status"] != "connected" or not self.remote:
-            return "TV belum tersambung."
+            return "TV belum nyambung."
         try:
             fn(self.remote)
         except ConnectionClosed:
-            return "Koneksi ke TV terputus, sedang menyambung ulang."
+            return "Koneksi ke TV putus. Lagi nyambung ulang."
         except ValueError as exc:
-            return f"Perintah ditolak: {exc}"
+            return f"Perintahnya ditolak: {exc}"
         return None
 
     async def pair_start(self) -> str | None:
         async with self._lock:
             if not await self._ensure_remote():
-                return "TV tidak ditemukan di jaringan."
+                return "TV nggak ketemu. Cek TV dan PC ada di Wi-Fi yang sama."
             try:
                 await self.remote.async_start_pairing()
             except (CannotConnect, ConnectionClosed):
                 self.update(status="offline")
-                return "TV tidak terjangkau. Pastikan TV menyala."
+                return "TV nggak kejangkau. Cek TV sudah nyala."
             self.update(status="pairing")
             return None
 
     async def pair_finish(self, pin: str) -> str | None:
         pin = re.sub(r"[^0-9A-Fa-f]", "", pin).upper()
         if len(pin) != 6:
-            return "PIN harus 6 karakter (angka 0-9 dan huruf A-F)."
+            return "PIN-nya 6 karakter: angka 0-9 dan huruf A-F."
         if self.state["status"] != "pairing" or not self.remote:
             return "Minta PIN dulu."
         try:
             await self.remote.async_finish_pairing(pin)
         except InvalidAuth:
             self.update(status="unpaired")
-            return "PIN salah. Minta PIN baru."
+            return "PIN-nya salah. Minta PIN baru ya."
         except ConnectionClosed:
             self.update(status="unpaired")
-            return "Dialog di TV sudah tertutup. Minta PIN baru."
+            return "Kotak PIN di TV sudah tertutup. Minta PIN baru ya."
         log.info("pairing berhasil")
         try:
             name, mac = await self.remote.async_get_name_and_mac()
@@ -363,7 +363,7 @@ class TV:
             self.update(name=name)
         except Exception:
             pass
-        self.broadcast({"type": "info", "message": "Pairing berhasil."})
+        self.broadcast({"type": "info", "message": "Sudah nyambung ke TV."})
         await self.connect()
         return None
 
@@ -581,11 +581,11 @@ def build_app() -> web.Application:
 def main() -> None:
     port = int(load_config().get("port", DEFAULT_PORT))
     app = build_app()
-    print("\n  Remote TV berjalan. Buka salah satu alamat ini di HP/iPad:")
+    print("\n  Remote TV sudah jalan. Buka salah satu alamat ini di HP/iPad:")
     for ip in local_ipv4s():
         note = "  (lewat Tailscale)" if ipaddress.ip_address(ip) in _CGNAT else ""
         print(f"    http://{ip}:{port}{note}")
-    print("  Tutup jendela ini (atau Ctrl+C) untuk berhenti.\n", flush=True)
+    print("  Mau berhenti? Tutup aja jendela ini (atau Ctrl+C).\n", flush=True)
     web.run_app(app, host="0.0.0.0", port=port, print=None, access_log=None)
 
 
