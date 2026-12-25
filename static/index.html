@@ -24,7 +24,7 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer;margin:0}
 input{-webkit-user-select:text;user-select:text}
 .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;pointer-events:none}
-button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
 .wrap{max-width:420px;margin:0 auto;display:grid;gap:14px}
 .col{display:grid;gap:14px;align-content:start;min-width:0}
 .ctl{transition:opacity .2s}
@@ -118,6 +118,7 @@ a.go{color:#06121f}
 .upd button{color:var(--mu);font-size:20px}
 .ft{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;column-gap:20px;font-size:13px}
 .ft a{display:inline-flex;align-items:center;min-height:44px;color:var(--mu)}
+.ft select{min-height:44px;border:0;background:var(--bg);color:var(--mu);font:inherit;cursor:pointer}
 @media (min-width:900px){
 .wrap{max-width:900px;grid-template-columns:1fr 1fr;gap:32px;align-items:start;padding-top:12px}
 :root{--dp:320px}
@@ -151,16 +152,16 @@ a.go{color:#06121f}
 <div class="col">
 <div class="upd" id="upd" hidden>
 <span id="updt" role="status"></span>
-<a href="https://kodokapp.com/remote-tv" target="_blank" rel="noopener noreferrer">Unduh</a>
-<button id="updx" type="button" aria-label="Tutup">&times;</button>
+<a href="https://kodokapp.com/remote-tv" target="_blank" rel="noopener noreferrer"></a>
+<button id="updx" type="button">&times;</button>
 </div>
 <header class="hd">
 <div class="hl">
 <h1 id="nm">TV</h1>
-<div class="pill" id="pill" data-c="warn" role="status"><i class="dot"></i><span id="pt">Menghubungkan…</span></div>
+<div class="pill" id="pill" data-c="warn" role="status"><i class="dot"></i><span id="pt"></span></div>
 <p class="sub" id="sub"></p>
 </div>
-<button class="pw ctl off" id="pw" data-k="POWER" aria-label="Nyalakan atau matikan TV"><svg class="ic"><use href="#i-pw"/></svg><span>Daya</span></button>
+<button class="pw ctl off" id="pw" data-k="POWER"><svg class="ic"><use href="#i-pw"/></svg><span></span></button>
 </header>
 
 <div class="vol" id="vol" hidden role="progressbar" aria-label="Volume" aria-valuemin="0" aria-valuemax="100">
@@ -170,64 +171,64 @@ a.go{color:#06121f}
 </div>
 
 <div class="r3 ctl off">
-<button class="btn" data-k="TV_INPUT"><svg class="ic" aria-hidden="true"><use href="#i-in"/></svg><span>Sumber</span></button>
-<button class="btn" data-k="SETTINGS"><svg class="ic" aria-hidden="true"><use href="#i-st"/></svg><span>Setelan</span></button>
-<button class="btn" id="mute" data-k="VOLUME_MUTE" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-mu"/></svg><span>Bisu</span></button>
+<button class="btn" data-k="TV_INPUT"><svg class="ic" aria-hidden="true"><use href="#i-in"/></svg><span></span></button>
+<button class="btn" data-k="SETTINGS"><svg class="ic" aria-hidden="true"><use href="#i-st"/></svg><span></span></button>
+<button class="btn" id="mute" data-k="VOLUME_MUTE" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-mu"/></svg><span></span></button>
 </div>
 
-<div class="dp ctl off" role="group" aria-label="Tombol arah">
-<button class="w u" data-k="DPAD_UP" data-r aria-label="Atas"><svg class="ic"><use href="#i-up"/></svg></button>
-<button class="w d" data-k="DPAD_DOWN" data-r aria-label="Bawah"><svg class="ic"><use href="#i-dn"/></svg></button>
-<button class="w l" data-k="DPAD_LEFT" data-r aria-label="Kiri"><svg class="ic"><use href="#i-lf"/></svg></button>
-<button class="w r" data-k="DPAD_RIGHT" data-r aria-label="Kanan"><svg class="ic"><use href="#i-rt"/></svg></button>
+<div class="dp ctl off" role="group">
+<button class="w u" data-k="DPAD_UP" data-r><svg class="ic"><use href="#i-up"/></svg></button>
+<button class="w d" data-k="DPAD_DOWN" data-r><svg class="ic"><use href="#i-dn"/></svg></button>
+<button class="w l" data-k="DPAD_LEFT" data-r><svg class="ic"><use href="#i-lf"/></svg></button>
+<button class="w r" data-k="DPAD_RIGHT" data-r><svg class="ic"><use href="#i-rt"/></svg></button>
 <button class="ok" data-k="DPAD_CENTER" aria-label="OK">OK</button>
 </div>
 
 <div class="r3 ctl off">
-<button class="btn nav" data-k="BACK"><svg class="ic" aria-hidden="true"><use href="#i-bk"/></svg><span>Kembali</span></button>
-<button class="btn nav" data-k="HOME"><svg class="ic" aria-hidden="true"><use href="#i-hm"/></svg><span>Beranda</span></button>
-<button class="btn nav" data-k="MEDIA_PLAY_PAUSE"><svg class="ic" aria-hidden="true"><use href="#i-pp"/></svg><span>Putar/Jeda</span></button>
+<button class="btn nav" data-k="BACK"><svg class="ic" aria-hidden="true"><use href="#i-bk"/></svg><span></span></button>
+<button class="btn nav" data-k="HOME"><svg class="ic" aria-hidden="true"><use href="#i-hm"/></svg><span></span></button>
+<button class="btn nav" data-k="MEDIA_PLAY_PAUSE"><svg class="ic" aria-hidden="true"><use href="#i-pp"/></svg><span></span></button>
 </div>
 </div>
 
 <div class="col">
 <div class="mid ctl off">
 <div class="rock" role="group" aria-label="Volume">
-<button class="btn" data-k="VOLUME_UP" data-r aria-label="Volume naik"><svg class="ic"><use href="#i-pl"/></svg></button>
+<button class="btn" data-k="VOLUME_UP" data-r><svg class="ic"><use href="#i-pl"/></svg></button>
 <div class="rl">VOL</div>
-<button class="btn" data-k="VOLUME_DOWN" data-r aria-label="Volume turun"><svg class="ic"><use href="#i-mn"/></svg></button>
+<button class="btn" data-k="VOLUME_DOWN" data-r><svg class="ic"><use href="#i-mn"/></svg></button>
 </div>
 <div class="mm">
-<button class="btn" data-k="MEDIA_REWIND"><svg class="ic" aria-hidden="true"><use href="#i-rw"/></svg><span>Mundur</span></button>
-<button class="btn" data-k="MEDIA_FAST_FORWARD"><svg class="ic" aria-hidden="true"><use href="#i-ff"/></svg><span>Maju</span></button>
+<button class="btn" data-k="MEDIA_REWIND"><svg class="ic" aria-hidden="true"><use href="#i-rw"/></svg><span></span></button>
+<button class="btn" data-k="MEDIA_FAST_FORWARD"><svg class="ic" aria-hidden="true"><use href="#i-ff"/></svg><span></span></button>
 </div>
 <div class="rock" role="group" aria-label="Channel">
-<button class="btn" data-k="CHANNEL_UP" data-r aria-label="Channel naik"><svg class="ic"><use href="#i-up"/></svg></button>
+<button class="btn" data-k="CHANNEL_UP" data-r><svg class="ic"><use href="#i-up"/></svg></button>
 <div class="rl">CH</div>
-<button class="btn" data-k="CHANNEL_DOWN" data-r aria-label="Channel turun"><svg class="ic"><use href="#i-dn"/></svg></button>
+<button class="btn" data-k="CHANNEL_DOWN" data-r><svg class="ic"><use href="#i-dn"/></svg></button>
 </div>
 </div>
 
 <section class="ctl off" id="apps" hidden>
-<h2>Aplikasi</h2>
+<h2></h2>
 <div class="ag" id="ag"></div>
 </section>
 
 <section class="ctl off">
-<h2>Ketik ke TV</h2>
-<p class="hint">Pilih kolom pencarian di TV dulu, lalu ketik di sini.</p>
+<h2 id="kt"></h2>
+<p class="hint"></p>
 <form class="tf" id="tf" autocomplete="off">
-<input class="in" id="txt" type="text" enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Ketik di sini" aria-label="Teks buat dikirim ke TV">
-<button class="go" type="submit">Kirim</button>
+<input class="in" id="txt" type="text" enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+<button class="go" type="submit"></button>
 </form>
 <div class="r2">
-<button class="btn" data-k="DEL" data-r type="button"><svg class="ic" aria-hidden="true"><use href="#i-de"/></svg>Hapus</button>
+<button class="btn" data-k="DEL" data-r type="button"><svg class="ic" aria-hidden="true"><use href="#i-de"/></svg></button>
 <button class="btn" data-k="ENTER" data-c type="button"><svg class="ic" aria-hidden="true"><use href="#i-en"/></svg>Enter</button>
 </div>
 </section>
 
 <details class="ctl off" id="numd">
-<summary>Angka</summary>
+<summary></summary>
 <div class="np">
 <button class="btn" data-k="1" data-c>1</button><button class="btn" data-k="2" data-c>2</button><button class="btn" data-k="3" data-c>3</button>
 <button class="btn" data-k="4" data-c>4</button><button class="btn" data-k="5" data-c>5</button><button class="btn" data-k="6" data-c>6</button>
@@ -237,24 +238,25 @@ a.go{color:#06121f}
 </details>
 </div>
 <footer class="ft">
-<a id="saran" href="https://kodokapp.com/saran?app=remote_tv" target="_blank" rel="noopener noreferrer">Kirim saran</a>
-<a href="https://kodokapp.com/dukung" target="_blank" rel="noopener noreferrer">Dukung pakai donasi</a>
+<a id="saran" target="_blank" rel="noopener noreferrer"></a>
+<a id="dukung" href="https://kodokapp.com/dukung" target="_blank" rel="noopener noreferrer">Dukung pakai donasi</a>
+<select id="bhs"><option value=""></option><option value="id">Indonesia</option><option value="en">English</option></select>
 </footer>
 </main>
 
 <div class="sheet" id="sh" hidden role="dialog" aria-modal="true" aria-labelledby="sht">
 <div class="sp">
-<h2 id="sht">Hubungkan ke TV</h2>
+<h2 id="sht"></h2>
 <div id="p-un" hidden style="display:grid;gap:12px">
-<p>Remote ini belum nyambung ke TV.</p>
-<button class="go" id="ask" type="button">Minta PIN di TV</button>
+<p></p>
+<button class="go" id="ask" type="button"></button>
 </div>
 <form id="p-pin" hidden style="display:grid;gap:12px" autocomplete="off">
-<p>Isi 6 karakter yang muncul di layar TV.</p>
-<input class="in pin" id="pin" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="PIN dari layar TV">
-<button class="go" id="fin" type="submit" disabled>Sambungkan</button>
-<button class="sb" id="again" type="button">Minta PIN baru</button>
-<button class="sb g" id="cancel" type="button">Batal</button>
+<p></p>
+<input class="in pin" id="pin" maxlength="6" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+<button class="go" id="fin" type="submit" disabled></button>
+<button class="sb" id="again" type="button"></button>
+<button class="sb g" id="cancel" type="button"></button>
 </form>
 </div>
 </div>
@@ -274,8 +276,68 @@ a.go{color:#06121f}
 <script>
 (()=>{
 const $=s=>document.querySelector(s);
-const AN={'com.tcl.tv':'Siaran TV','com.google.android.youtube.tv':'YouTube','com.netflix.ninja':'Netflix','com.amazon.amazonvideo.livingroom':'Prime Video','com.spotify.tv.android':'Spotify','com.google.android.apps.tv.launcherx':'Beranda','com.google.android.tvlauncher':'Beranda','com.android.tv.settings':'Setelan'};
-const SL={connected:['ok','Tersambung'],starting:['warn','Menghubungkan…'],connecting:['warn','Menghubungkan…'],reconnecting:['warn','Nyambung ulang…'],offline:['bad','TV nggak kejangkau'],unpaired:['info','Perlu pairing'],pairing:['info','Masukkan PIN']};
+const simpan=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const baca=k=>{try{return localStorage.getItem(k)}catch{return null}};
+
+// Bahasa ikut HP yang membuka halaman: pilihan sendiri dulu, lalu bahasa browser atau zona waktu.
+const tersimpan=baca('bahasa'),PILIHAN=tersimpan==='id'||tersimpan==='en'?tersimpan:'';
+const BAHASA=PILIHAN||((navigator.languages||[navigator.language]).some(x=>/^(id|in)\b/i.test(x))||
+  /^Asia\/(Jakarta|Pontianak|Makassar|Ujung_Pandang|Jayapura)$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone)?'id':'en');
+const t=(id,en)=>BAHASA==='id'?id:en;
+document.documentElement.lang=BAHASA;
+
+const isi=(s,v,a)=>{const el=$(s);if(a)el.setAttribute(a,v);else el.textContent=v};
+isi('#upd a',t('Unduh','Download'));
+$('#upd a').href=t('https://kodokapp.com/remote-tv','https://kodokapp.com/en/remote-tv');
+isi('#updx',t('Tutup','Close'),'aria-label');
+isi('#pw',t('Nyalakan atau matikan TV','Turn the TV on or off'),'aria-label');
+isi('#pw span',t('Daya','Power'));
+isi('[data-k=TV_INPUT] span',t('Sumber','Source'));
+isi('[data-k=SETTINGS] span',t('Setelan','Settings'));
+isi('#mute span',t('Bisukan','Mute'));
+isi('.dp',t('Tombol arah','Arrow buttons'),'aria-label');
+isi('[data-k=DPAD_UP]',t('Atas','Up'),'aria-label');
+isi('[data-k=DPAD_DOWN]',t('Bawah','Down'),'aria-label');
+isi('[data-k=DPAD_LEFT]',t('Kiri','Left'),'aria-label');
+isi('[data-k=DPAD_RIGHT]',t('Kanan','Right'),'aria-label');
+isi('[data-k=BACK] span',t('Kembali','Back'));
+isi('[data-k=HOME] span',t('Beranda','Home'));
+isi('[data-k=MEDIA_PLAY_PAUSE] span',t('Putar/Jeda','Play/Pause'));
+isi('[data-k=VOLUME_UP]',t('Volume naik','Volume up'),'aria-label');
+isi('[data-k=VOLUME_DOWN]',t('Volume turun','Volume down'),'aria-label');
+isi('[data-k=MEDIA_REWIND] span',t('Mundur','Rewind'));
+isi('[data-k=MEDIA_FAST_FORWARD] span',t('Maju','Forward'));
+isi('[data-k=CHANNEL_UP]',t('Channel naik','Channel up'),'aria-label');
+isi('[data-k=CHANNEL_DOWN]',t('Channel turun','Channel down'),'aria-label');
+isi('#apps h2',t('Aplikasi','Apps'));
+isi('#kt',t('Ketik ke TV','Type on the TV'));
+isi('.hint',t('Pilih kolom pencarian di TV dulu, lalu ketik di sini.','Select the search box on the TV first, then type here.'));
+isi('#txt',t('Ketik di sini','Type here'),'placeholder');
+isi('#txt',t('Teks buat dikirim ke TV','Text to send to the TV'),'aria-label');
+isi('#tf .go',t('Kirim','Send'));
+$('[data-k=DEL]').append(t('Hapus','Delete'));
+isi('#numd summary',t('Angka','Numbers'));
+isi('#saran',t('Kirim saran','Send feedback'));
+isi('#sht',t('Sambungkan ke TV','Connect to the TV'));
+isi('#p-un p',t('Remote ini belum nyambung ke TV.',"This remote isn't connected to the TV yet."));
+isi('#ask',t('Minta PIN di TV','Request PIN on TV'));
+isi('#p-pin p',t('Isi 6 karakter yang muncul di layar TV.','Enter the 6 characters shown on the TV screen.'));
+isi('#pin',t('PIN dari layar TV','PIN from the TV screen'),'aria-label');
+isi('#fin',t('Sambungkan','Connect'));
+isi('#again',t('Minta PIN baru','Request new PIN'));
+isi('#cancel',t('Batal','Cancel'));
+if(BAHASA!=='id')$('#dukung').remove();
+const SARAN=t('https://kodokapp.com/saran','https://kodokapp.com/en/feedback')+'?app=remote_tv';
+$('#saran').href=SARAN;
+const bhs=$('#bhs');
+isi('#bhs',t('Bahasa','Language'),'aria-label');
+isi('#bhs option',t('Otomatis','Automatic'));
+bhs.value=PILIHAN;
+bhs.onchange=()=>{simpan('bahasa',bhs.value);location.reload()};
+
+const AN={'com.tcl.tv':t('Siaran TV','Live TV'),'com.google.android.youtube.tv':'YouTube','com.netflix.ninja':'Netflix','com.amazon.amazonvideo.livingroom':'Prime Video','com.spotify.tv.android':'Spotify','com.google.android.apps.tv.launcherx':t('Beranda','Home'),'com.google.android.tvlauncher':t('Beranda','Home'),'com.android.tv.settings':t('Setelan','Settings')};
+const HUBUNG=t('Menyambungkan…','Connecting…'),PC_HILANG=t('PC nggak bisa dihubungi',"Can't reach the PC");
+const SL={connected:['ok',t('Tersambung','Connected')],starting:['warn',HUBUNG],connecting:['warn',HUBUNG],reconnecting:['warn',t('Nyambung ulang…','Reconnecting…')],offline:['bad',t('TV nggak bisa dihubungi',"Can't reach the TV")],unpaired:['info',t('Perlu pairing','Pairing needed')],pairing:['info',t('Masukkan PIN','Enter the PIN')]};
 const KM={ArrowUp:'DPAD_UP',ArrowDown:'DPAD_DOWN',ArrowLeft:'DPAD_LEFT',ArrowRight:'DPAD_RIGHT',Enter:'DPAD_CENTER',Backspace:'BACK',Escape:'BACK',h:'HOME','+':'VOLUME_UP','=':'VOLUME_UP','-':'VOLUME_DOWN',m:'VOLUME_MUTE',' ':'MEDIA_PLAY_PAUSE'};
 const REP=new Set(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','+','=','-']);
 let ws=null,open=false,fail=false,st={},delay=1000,rt=null,hid=0,akey='',mode='';
@@ -283,18 +345,16 @@ const pr=new Map();
 const els=document.querySelectorAll('.ctl');
 const nm=$('#nm'),pill=$('#pill'),pt=$('#pt'),sub=$('#sub'),pw=$('#pw'),vol=$('#vol'),vf=$('#vf'),vn=$('#vn'),mute=$('#mute'),ag=$('#ag'),apps=$('#apps'),sh=$('#sh'),main=$('#main'),pin=$('#pin'),fin=$('#fin'),txt=$('#txt');
 const vib=()=>{try{navigator.vibrate?.(8)}catch{}};
-const simpan=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
-const baca=k=>{try{return localStorage.getItem(k)}catch{return null}};
 const dn=$('#dn'),upd=$('#upd'),updt=$('#updt'),saran=$('#saran');
-let tunda=baca('sudah_donasi')!=='1'&&typeof dn.showModal==='function',tutupVersi=baca('versi_ditutup');
+let tunda=BAHASA==='id'&&baca('sudah_donasi')!=='1'&&typeof dn.showModal==='function',tutupVersi=baca('versi_ditutup');
 
 let tt;
-function toast(m,err){const t=$('#toast');t.textContent=String(m||'');t.className='show'+(err?' err':'');clearTimeout(tt);tt=setTimeout(()=>{t.className=''},3000)}
+function toast(m,err){const el=$('#toast');el.textContent=String(m||'');el.className='show'+(err?' err':'');clearTimeout(tt);tt=setTimeout(()=>{el.className=''},3000)}
 
 function appName(p){if(!p)return '';const n=AN[p]||p.split('.').pop()||p;return AN[p]?n:n.charAt(0).toUpperCase()+n.slice(1)}
 const ready=()=>open&&st.status==='connected';
 
-function tx(o){if(ws&&ws.readyState===1){ws.send(JSON.stringify(o));return true}toast('PC nggak kejangkau',1);return false}
+function tx(o){if(ws&&ws.readyState===1){ws.send(JSON.stringify(o));return true}toast(PC_HILANG,1);return false}
 function key(k){if(open&&st.status!=='connected')return false;return tx({key:k})}
 
 function connect(){
@@ -309,8 +369,8 @@ function connect(){
     let m;try{m=JSON.parse(e.data)}catch{return}
     if(!m||typeof m!=='object')return;
     if(m.type==='state'){st=m;render()}
-    else if(m.type==='error')toast(m.message,1);
-    else if(m.type==='info')toast(m.message);
+    else if(m.type==='error')toast(t(m.message,m.message_en||m.message),1);
+    else if(m.type==='info')toast(t(m.message,m.message_en||m.message));
   };
   s.onclose=()=>{if(ws!==s)return;ws=null;open=false;fail=true;relAll();render();retry()};
   s.onerror=()=>{};
@@ -328,15 +388,15 @@ window.addEventListener('blur',relAll);
 
 function render(){
   const s=st.status,ok=ready();
-  let c,t,sb='';
-  if(!open){c=fail?'bad':'warn';t=fail?'PC nggak kejangkau':'Menghubungkan…';if(fail)sb='Pastikan komputernya nyala.'}
+  let c,tl,sb='';
+  if(!open){c=fail?'bad':'warn';tl=fail?PC_HILANG:HUBUNG;if(fail)sb=t('Cek PC-nya sudah nyala.','Check that the PC is on.')}
   else{
-    [c,t]=SL[s]||['warn','Menghubungkan…'];
-    if(ok)sb=st.on===false?'Layar mati':appName(st.app);
-    else if(s==='offline')sb='Pastikan TV nyala dan nyambung ke Wi-Fi.';
+    [c,tl]=SL[s]||['warn',HUBUNG];
+    if(ok)sb=st.on===false?t('Layar mati','Screen off'):appName(st.app);
+    else if(s==='offline')sb=t('Pastikan TV nyala dan nyambung ke Wi-Fi.','Check that the TV is on and connected to Wi-Fi.');
   }
   nm.textContent=st.name||'TV';
-  pill.dataset.c=c;pt.textContent=t;sub.textContent=sb;
+  pill.dataset.c=c;pt.textContent=tl;sub.textContent=sb;
   pw.classList.toggle('prom',ok&&st.on===false);
 
   const v=st.volume;
@@ -345,9 +405,9 @@ function render(){
     const mx=Number(v.max)||100,lv=Number(v.level)||0,pc=Math.max(0,Math.min(100,lv/mx*100));
     vf.style.width=pc+'%';
     vol.classList.toggle('mut',!!v.muted);
-    vn.textContent=v.muted?'Bisu':lv;
+    vn.textContent=v.muted?t('Dibisukan','Muted'):lv;
     vol.setAttribute('aria-valuenow',Math.round(pc));
-    vol.setAttribute('aria-valuetext',v.muted?'Bisu':String(lv));
+    vol.setAttribute('aria-valuetext',v.muted?t('Dibisukan','Muted'):String(lv));
   }
   mute.classList.toggle('act',!!(v&&v.muted));
   mute.setAttribute('aria-pressed',v&&v.muted?'true':'false');
@@ -362,8 +422,8 @@ function render(){
     apps.hidden=!list.length;
   }
   upd.hidden=!st.baru||st.baru===tutupVersi;
-  if(!upd.hidden){const u='Versi '+st.baru+' tersedia';if(updt.textContent!==u)updt.textContent=u}
-  if(st.versi)saran.href='https://kodokapp.com/saran?app=remote_tv&v='+encodeURIComponent(st.versi);
+  if(!upd.hidden){const u=t(`Ada versi baru: ${st.baru}`,`Version ${st.baru} is out`);if(updt.textContent!==u)updt.textContent=u}
+  if(st.versi)saran.href=SARAN+'&v='+encodeURIComponent(st.versi);
   donasi();
   sheet();
 }
@@ -449,9 +509,9 @@ $('#tf').addEventListener('submit',e=>{
 
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey||!sh.hidden||dn.open)return;
-  const t=e.target;
-  if(t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;
-  if((e.key==='Enter'||e.key===' ')&&t.closest&&t.closest('button,summary,a'))return;
+  const el=e.target;
+  if(el.closest&&el.closest('input,textarea,select,[contenteditable]'))return;
+  if((e.key==='Enter'||e.key===' ')&&el.closest&&el.closest('button,summary,a'))return;
   const k=KM[e.key]||KM[(e.key||'').toLowerCase()];
   if(!k)return;
   e.preventDefault();

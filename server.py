@@ -36,7 +36,7 @@ KEY = DATA / "key.pem"
 CONFIG = DATA / "config.json"
 STATISTIK = DATA / "statistik.json"
 
-VERSI = "1.0.2"
+VERSI = "1.1.0"
 ALAMAT_STATISTIK = "https://api.kodokapp.com/api/events"
 ALAMAT_VERSI = "https://kodokapp.com/downloads/versi.json"
 
@@ -54,6 +54,29 @@ _WANTED_KEYS = [
     "CAPTIONS", *[str(i) for i in range(10)],
 ]
 KEYS = frozenset(k for k in _WANTED_KEYS if f"KEYCODE_{k}" in RemoteKeyCode.keys())
+
+
+def _reg(kunci: str, nama: str) -> str:
+    """Nilai registry pengguna ini; kosong kalau bukan Windows atau nilainya nggak ada."""
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, rf"Control Panel\International{kunci}") as k:
+            return str(winreg.QueryValueEx(k, nama)[0])
+    except (ImportError, OSError):
+        return ""
+
+
+# Bahasa teks konsol: culture id-* atau region Indonesia (GeoId 111). Sama dengan jalankan.bat dan autostart.ps1.
+INDONESIA = _reg("", "LocaleName").lower().startswith("id-") or _reg(r"\Geo", "Nation") == "111"
+
+
+def t(id: str, en: str) -> str:
+    return id if INDONESIA else en
+
+
+def dua(id: str, en: str) -> dict:
+    """Pesan buat halaman, dua bahasa sekaligus: HP yang membukanya yang memilih."""
+    return {"message": id, "message_en": en}
 
 # "link" berupa URL (deep link) atau nama paket Android (dibuka lewat market://launch).
 DEFAULT_APPS = [
@@ -289,11 +312,11 @@ class TV:
 
     # --- perintah dari browser ---
 
-    async def handle(self, data: dict) -> str | None:
+    async def handle(self, data: dict) -> dict | None:
         if "key" in data:
             key = str(data["key"]).upper().removeprefix("KEYCODE_")
             if key not in KEYS:
-                return "Tombolnya nggak dikenal."
+                return dua("Tombolnya nggak dikenal.", "Unknown button.")
             direction = data.get("dir", "SHORT")
             if direction not in ("SHORT", "START_LONG", "END_LONG"):
                 direction = "SHORT"
@@ -301,7 +324,7 @@ class TV:
         if "app" in data:
             app = next((a for a in self.apps if a["id"] == data["app"]), None)
             if not app:
-                return "Aplikasinya nggak dikenal."
+                return dua("Aplikasinya nggak dikenal.", "Unknown app.")
             return self._do(lambda r: r.send_launch_app_command(app["link"]))
         if "text" in data:
             text = str(data["text"])[:300]
@@ -316,45 +339,47 @@ class TV:
                 self.remote.disconnect()
                 self.update(status="starting")
             return None
-        return "Perintahnya nggak dikenal."
+        return dua("Perintahnya nggak dikenal.", "Unknown command.")
 
-    def _do(self, fn) -> str | None:
+    def _do(self, fn) -> dict | None:
         if self.state["status"] != "connected" or not self.remote:
-            return "TV belum nyambung."
+            return dua("TV belum nyambung.", "The TV isn't connected yet.")
         try:
             fn(self.remote)
         except ConnectionClosed:
-            return "Koneksi ke TV putus. Lagi nyambung ulang."
+            return dua("Koneksi ke TV putus. Lagi nyambung ulang.", "Lost the connection to the TV. Reconnecting.")
         except ValueError as exc:
-            return f"Perintahnya ditolak: {exc}"
+            return dua(f"Perintahnya ditolak: {exc}", f"Command rejected: {exc}")
         return None
 
-    async def pair_start(self) -> str | None:
+    async def pair_start(self) -> dict | None:
         async with self._lock:
             if not await self._ensure_remote():
-                return "TV nggak ketemu. Cek TV dan PC ada di Wi-Fi yang sama."
+                return dua("TV nggak ketemu. Cek TV dan PC ada di Wi-Fi yang sama.",
+                           "Can't find the TV. Check that the TV and PC are on the same Wi-Fi.")
             try:
                 await self.remote.async_start_pairing()
             except (CannotConnect, ConnectionClosed):
                 self.update(status="offline")
-                return "TV nggak kejangkau. Cek TV sudah nyala."
+                return dua("TV nggak bisa dihubungi. Cek TV sudah nyala.", "Can't reach the TV. Check that it's on.")
             self.update(status="pairing")
             return None
 
-    async def pair_finish(self, pin: str) -> str | None:
+    async def pair_finish(self, pin: str) -> dict | None:
         pin = re.sub(r"[^0-9A-Fa-f]", "", pin).upper()
         if len(pin) != 6:
-            return "PIN-nya 6 karakter: angka 0-9 dan huruf A-F."
+            return dua("PIN-nya 6 karakter: angka 0-9 dan huruf A-F.", "The PIN is 6 characters: digits 0-9 and letters A-F.")
         if self.state["status"] != "pairing" or not self.remote:
-            return "Minta PIN dulu."
+            return dua("Minta PIN dulu.", "Request a PIN first.")
         try:
             await self.remote.async_finish_pairing(pin)
         except InvalidAuth:
             self.update(status="unpaired")
-            return "PIN-nya salah. Minta PIN baru ya."
+            return dua("PIN-nya salah. Minta PIN baru ya.", "Wrong PIN. Request a new one.")
         except ConnectionClosed:
             self.update(status="unpaired")
-            return "Kotak PIN di TV sudah tertutup. Minta PIN baru ya."
+            return dua("Kotak PIN di TV sudah tertutup. Minta PIN baru ya.",
+                       "The PIN box on the TV has closed. Request a new one.")
         log.info("pairing berhasil")
         try:
             name, mac = await self.remote.async_get_name_and_mac()
@@ -363,7 +388,7 @@ class TV:
             self.update(name=name)
         except Exception:
             pass
-        self.broadcast({"type": "info", "message": "Sudah nyambung ke TV."})
+        self.broadcast({"type": "info", **dua("Sudah nyambung ke TV.", "Connected to the TV.")})
         await self.connect()
         return None
 
@@ -552,7 +577,7 @@ async def ws_handler(request: web.Request) -> web.StreamResponse:
                 continue
             error = await tv.handle(data)
             if error:
-                await ws.send_json({"type": "error", "message": error})
+                await ws.send_json({"type": "error", **error})
     finally:
         tv.clients.discard(ws)
     return ws
@@ -581,11 +606,13 @@ def build_app() -> web.Application:
 def main() -> None:
     port = int(load_config().get("port", DEFAULT_PORT))
     app = build_app()
-    print("\n  Remote TV sudah jalan. Buka salah satu alamat ini di HP/iPad:")
+    print(t("\n  Remote TV sudah jalan. Buka salah satu alamat ini di HP/iPad:",
+            "\n  Remote TV is running. Open one of these addresses on your phone or iPad:"))
     for ip in local_ipv4s():
-        note = "  (lewat Tailscale)" if ipaddress.ip_address(ip) in _CGNAT else ""
+        note = t("  (lewat Tailscale)", "  (via Tailscale)") if ipaddress.ip_address(ip) in _CGNAT else ""
         print(f"    http://{ip}:{port}{note}")
-    print("  Mau berhenti? Tutup aja jendela ini (atau Ctrl+C).\n", flush=True)
+    print(t("  Mau berhenti? Tutup aja jendela ini (atau Ctrl+C).\n",
+            "  To stop, close this window (or press Ctrl+C).\n"), flush=True)
     web.run_app(app, host="0.0.0.0", port=port, print=None, access_log=None)
 
 
